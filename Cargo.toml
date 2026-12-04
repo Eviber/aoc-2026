@@ -3,6 +3,9 @@ name = "aoc-2026"
 version = "0.1.0"
 edition = "2024"
 
+[dependencies]
+itertools = "0.15.0"
+
 [[bin]]
 name = "day2"
 path = "src/02/main.rs"
@@ -10,3 +13,7 @@ path = "src/02/main.rs"
 [[bin]]
 name = "day3"
 path = "src/03/main.rs"
+
+[[bin]]
+name = "day4"
+path = "src/04/main.rs"
