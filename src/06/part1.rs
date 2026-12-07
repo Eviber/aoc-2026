@@ -13,7 +13,8 @@ pub fn solve(input: &str) -> usize {
     let mut queue = VecDeque::new();
     let mut visited = [false; 2027];
     for (id, link) in links.iter().enumerate() {
-        if link.len() == 2 { // corner
+        if link.len() == 2 {
+            // corner
             queue.push_back(id);
         }
     }

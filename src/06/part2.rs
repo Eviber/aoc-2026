@@ -38,9 +38,9 @@ pub fn solve(input: &str) -> usize {
             // x.abs_diff(10) + y.abs_diff(22) == d2 &&
             // x.abs_diff(12) + y.abs_diff(20) == d3
 
-            if x.abs_diff(47) + y.abs_diff(30) == d1 &&
-            x.abs_diff(29) + y.abs_diff(59) == d2 &&
-            x.abs_diff(56) + y.abs_diff(35) == d3
+            if x.abs_diff(47) + y.abs_diff(30) == d1
+                && x.abs_diff(29) + y.abs_diff(59) == d2
+                && x.abs_diff(56) + y.abs_diff(35) == d3
             {
                 println!("{}, {}", x, y);
             }
@@ -52,18 +52,48 @@ pub fn solve(input: &str) -> usize {
     // The light with ID 2 goes at coordinates 29,59.
 
     println!("  {}", dist(&links, 2, |n| links[n].len() == 3));
-    println!("  {}", dist(&links, 2, |n| links[n].len() == 3 && !shares_border(&links, n, 967)));
-    println!("  {}", dist(&links, 2, |n| links[n].len() == 3 && !shares_border(&links, n, 967) && !shares_border(&links, n, 1658)));
-    println!("  {}", dist(&links, 2, |n| links[n].len() == 3 && !shares_border(&links, n, 967) && !shares_border(&links, n, 1658) && !shares_border(&links, n, 417)));
+    println!(
+        "  {}",
+        dist(&links, 2, |n| links[n].len() == 3
+            && !shares_border(&links, n, 967))
+    );
+    println!(
+        "  {}",
+        dist(&links, 2, |n| links[n].len() == 3
+            && !shares_border(&links, n, 967)
+            && !shares_border(&links, n, 1658))
+    );
+    println!(
+        "  {}",
+        dist(&links, 2, |n| links[n].len() == 3
+            && !shares_border(&links, n, 967)
+            && !shares_border(&links, n, 1658)
+            && !shares_border(&links, n, 417))
+    );
 
     println!();
 
     // The light with ID 1 goes at coordinates 47,30.
 
     println!("  {}", dist(&links, 1, |n| links[n].len() == 3));
-    println!("  {}", dist(&links, 1, |n| links[n].len() == 3 && !shares_border(&links, n, 902)));
-    println!("  {}", dist(&links, 1, |n| links[n].len() == 3 && !shares_border(&links, n, 902) && !shares_border(&links, n, 758)));
-    println!("  {}", dist(&links, 1, |n| links[n].len() == 3 && !shares_border(&links, n, 902) && !shares_border(&links, n, 758) && !shares_border(&links, n, 751)));
+    println!(
+        "  {}",
+        dist(&links, 1, |n| links[n].len() == 3
+            && !shares_border(&links, n, 902))
+    );
+    println!(
+        "  {}",
+        dist(&links, 1, |n| links[n].len() == 3
+            && !shares_border(&links, n, 902)
+            && !shares_border(&links, n, 758))
+    );
+    println!(
+        "  {}",
+        dist(&links, 1, |n| links[n].len() == 3
+            && !shares_border(&links, n, 902)
+            && !shares_border(&links, n, 758)
+            && !shares_border(&links, n, 751))
+    );
 
     //  967 <-> 417
     // 1658 <->  33
@@ -88,7 +118,11 @@ pub fn solve(input: &str) -> usize {
     println!("{}", shares_border(&links, 1658, 751)); // <- left border
 
     println!();
-    println!("> {}", dist(&links, 2026, |n| links[n].len() == 3 && shares_border(&links, n, 1658)));
+    println!(
+        "> {}",
+        dist(&links, 2026, |n| links[n].len() == 3
+            && shares_border(&links, n, 1658))
+    );
 
     println!("{}", shares_border(&links, 1658, 1417));
     0

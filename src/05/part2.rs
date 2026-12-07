@@ -36,11 +36,7 @@ impl Button {
             Button::Octalize => format!("{input:o}").parse().unwrap(),
             Button::Backspace => input / 10,
         };
-        if n >= 10000 {
-            input
-        } else {
-            n
-        }
+        if n >= 10000 { input } else { n }
     }
 }
 
