@@ -22,6 +22,7 @@ pub fn solve(input: &str) -> usize {
     pcb.score()
 }
 
+#[derive(Clone)]
 struct Mainboard {
     tiles: Vec<Vec<Tile>>,
 }
@@ -34,6 +35,16 @@ impl Mainboard {
                 .map(|line| line.chars().map(Tile::from).collect::<Vec<Tile>>())
                 .collect(),
         }
+    }
+
+    fn get(&self, row: isize, col: isize) -> Tile {
+        let row = row as usize;
+        let col = col as usize;
+        *self
+            .tiles
+            .get(row)
+            .and_then(|row| row.get(col))
+            .unwrap_or(&Tile::Obstruction)
     }
 
     fn score(&self) -> usize {
@@ -53,16 +64,28 @@ impl Mainboard {
         let height = self.tiles.len();
         let width = self.tiles[0].len();
         let mut covered = vec![vec![false; width]; height];
-        let mut next = (0, 0);
+        let mut covered_count = 0;
+        for (y, row) in self.tiles.iter().enumerate() {
+            for (x, tile) in row.iter().enumerate() {
+                if *tile == Tile::Obstruction {
+                    covered_count += 1;
+                    covered[y][x] = true;
+                }
+            }
+        }
+        let mut row = 0;
+        let mut col = 0;
+        while self.tiles[row][col] == Tile::Obstruction {
+            col += 1;
+            if col >= width {
+                col = 0;
+                row += 1;
+            }
+        }
+        let mut next = (row, col);
         loop {
             let (row, col) = next;
-            if covered[row][col] {
-                // loop ended
-                return covered
-                    .into_iter()
-                    .flatten()
-                    .all(|tile_is_covered| tile_is_covered);
-            }
+            covered_count += 1;
             covered[row][col] = true;
             let tile = self.tiles[row][col];
             next = if tile.must_link_up() && row > 0 && !covered[row - 1][col] {
@@ -74,8 +97,8 @@ impl Mainboard {
             } else if tile.must_link_right() && col < width && !covered[row][col + 1] {
                 (row, col + 1)
             } else {
-                // cannot loop
-                return false;
+                // loop ended
+                return covered_count == width * height;
             }
         }
     }
@@ -84,6 +107,12 @@ impl Mainboard {
         let height = self.tiles.len();
         let width = self.tiles[0].len();
         let mut covered = vec![vec![false; width]; height];
+        let obstacle_count = self
+            .tiles
+            .iter()
+            .flatten()
+            .filter(|tile| **tile == Tile::Obstruction)
+            .count();
         for row in 0..height {
             for col in 0..width {
                 if covered[row][col]
@@ -92,26 +121,30 @@ impl Mainboard {
                 {
                     continue;
                 }
+                let mut stack = vec![(row, col)];
                 let mut loop_len = 0;
-                let (mut row, mut col) = (row, col);
-                loop {
+                while let Some((row, col)) = stack.pop() {
                     loop_len += 1;
                     covered[row][col] = true;
                     let tile = self.tiles[row][col];
-                    (row, col) = if tile.must_link_up() && row > 0 && !covered[row - 1][col] {
-                        (row - 1, col)
-                    } else if tile.must_link_down() && row < height && !covered[row + 1][col] {
-                        (row + 1, col)
-                    } else if tile.must_link_left() && col > 0 && !covered[row][col - 1] {
-                        (row, col - 1)
-                    } else if tile.must_link_right() && col < width && !covered[row][col + 1] {
-                        (row, col + 1)
-                    } else {
+                    if tile.must_link_up() && row > 0 && !covered[row - 1][col] {
+                        stack.push((row - 1, col));
+                    }
+                    if tile.must_link_down() && row < height && !covered[row + 1][col] {
+                        stack.push((row + 1, col));
+                    }
+                    if tile.must_link_left() && col > 0 && !covered[row][col - 1] {
+                        stack.push((row, col - 1));
+                    }
+                    if tile.must_link_right() && col < width && !covered[row][col + 1] {
+                        stack.push((row, col + 1));
+                    }
+                    if stack.is_empty() {
                         if tile == Tile::Damaged {
                             break;
                         }
-                        return loop_len < width * height;
-                    }
+                        return loop_len + obstacle_count < width * height;
+                    };
                 }
             }
         }
@@ -157,28 +190,34 @@ impl Mainboard {
     }
 
     fn fill(&mut self) -> bool {
-        // self.print();
-        if self.is_valid() {
-            return true;
-        }
+        self.deduce();
         if self.is_invalid() {
             return false;
+        }
+        if self.is_valid() {
+            return true;
         }
         for row in 0..self.tiles.len() {
             for col in 0..self.tiles[0].len() {
                 if self.tiles[row][col] != Tile::Damaged {
                     continue;
                 }
-                for tile in self.possible_traces(row, col) {
+                let traces = self.possible_traces(row, col);
+                if traces.len() > 2 {
+                    continue;
+                }
+                for tile in traces {
                     self.tiles[row][col] = tile;
-                    if self.fill() {
+                    let mut dup = self.clone();
+                    if dup.fill() {
+                        *self = dup;
                         return true;
                     }
                 }
-                self.tiles[row][col] = Tile::Damaged;
+                return false;
             }
         }
-        false
+        self.is_valid()
     }
 
     fn deduce(&mut self) {
