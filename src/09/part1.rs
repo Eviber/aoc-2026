@@ -1,6 +1,5 @@
 pub fn solve(input: &str) -> usize {
     let mut pcb = Mainboard::new(input);
-    pcb.print();
     pcb.deduce();
     pcb.print();
     pcb.score()
